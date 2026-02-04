@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Violet - Luxury E-commerce</title>
+<link rel="stylesheet" href="dist/css/bootstrap.css">
+<script src="dist/js/bootstrap.js"></script> 
+<script src="script.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.js">
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; font-family: Arial,sans-serif;}
+  body { background: #f9f9f9; color: #333; line-height:1.6;}
+  
+  /* Navbar */
+  nav { display:flex; justify-content:space-between; align-items:center; padding:15px 20px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.1); position:sticky; top:0; z-index:100;}
+  .logo { font-size:1.8rem; font-weight:bold; color:#8a2be2; letter-spacing:2px;}
+  .nav-links { display:flex; gap:15px; align-items:center;}
+  .nav-links a { text-decoration:none; color:#333; padding:5px 10px; border-radius:5px; transition: 0.3s;}
+  .nav-links a:hover { background:#8a2be2; color:#fff;}
+  .login-btn, .profile-btn, .cart-btn { padding:5px 12px; border:none; background:#8a2be2; color:#fff; border-radius:5px; cursor:pointer; transition:0.3s;}
+  .login-btn:hover, .profile-btn:hover, .cart-btn:hover { background:#6c1bbf;}
+
+  /* Hamburger */
+  .hamburger { display:none; flex-direction:column; cursor:pointer; gap:4px;}
+  .hamburger div { width:25px; height:3px; background:#333;}
+
+  /* Header */
+  header { height:400px; background:url('violet-header.jpg') center/cover no-repeat; display:flex; justify-content:center; align-items:center; text-align:center; color:white; position:relative; padding:20px;}
+  header::after { content:""; position:absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.35);}
+  header h1 { font-size:2.5rem; position:relative; z-index:1; animation:fadeIn 2s ease-in-out;}
+  header p { font-size:1.1rem; margin-top:10px; position:relative; z-index:1; animation:fadeIn 2s 0.5s ease-in-out;}
+  @keyframes fadeIn { from {opacity:0; transform:translateY(-20px);} to {opacity:1; transform:translateY(0);} }
+
+  /* About */
+  .about { padding:50px 20px; text-align:center; max-width:1000px; margin:0 auto; }
+  .about h2 { font-size:2.2rem; color:#8a2be2; margin-bottom:20px;}
+  .about p { font-size:1rem; color:#555;}
+
+  /* Cards */
+  .cards-section { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; padding:50px 10px;}
+  .card { background:#fff; width:260px; border-radius:12px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.1); text-align:center; transition:0.3s; padding:15px;}
+  .card:hover { transform:scale(1.05); box-shadow:0 8px 25px rgba(0,0,0,0.2);}
+  .card img { width:100%; height:180px; object-fit:cover; border-radius:10px;}
+  .card h3 { margin-top:15px; color:#8a2be2;}
+  .card p { margin-top:10px; color:#555; font-size:0.95rem;}
+  .card .price { font-weight:bold; margin-top:10px; color:#333;}
+  .card button { margin-top:10px; padding:8px 15px; border:none; background:#8a2be2; color:#fff; border-radius:5px; cursor:pointer; transition:0.3s;}
+  .card button:hover { background:#6c1bbf;}
+
+  /* Gallery */
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px; padding:50px 15px;}
+  .gallery img { width:100%; height:180px; object-fit:cover; border-radius:12px; transition:0.3s;}
+  .gallery img:hover { transform:scale(1.05); box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+
+  /* Footer */
+  footer { background:#222; color:#fff; padding:25px 15px; text-align:center;}
+  footer a { color:#8a2be2; margin:0 5px; transition:0.3s;}
+  footer a:hover { color:#f7b731;}
+  footer marquee { color:#f7b731; margin-top:10px; display:block;}
+
+  /* Panels */
+  .login-form, .profile-form, .cart-panel { position:fixed; top:70px; right:-320px; background:white; padding:20px; width:280px; max-height:80%; overflow-y:auto; box-shadow:0 4px 20px rgba(0,0,0,0.2); border-radius:10px; transition: right 0.4s ease; z-index:200;}
+  .login-form.active, .profile-form.active, .cart-panel.active { right:20px;}
+  .login-form h3, .profile-form h3, .cart-panel h3 { margin-bottom:15px; text-align:center;}
+  .login-form input, .profile-form input { width:100%; margin-bottom:10px; padding:8px; border-radius:5px; border:1px solid #ccc;}
+  .login-form button, .profile-form button { width:100%; padding:10px; background:#8a2be2; border:none; color:white; border-radius:5px; cursor:pointer;}
+  .login-form button:hover, .profile-form button:hover { background:#6c1bbf;}
+  .profile-pic-preview { width:120px; height:120px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 10px; }
+
+  .cart-item { display:flex; justify-content:space-between; margin-bottom:10px; align-items:center;}
+  .cart-item button { background:red; color:white; border:none; padding:2px 6px; border-radius:5px; cursor:pointer; font-size:0.8rem;}
+  .cart-total { font-weight:bold; margin-top:15px; text-align:right;}
+
+  /* Responsive */
+  @media(max-width:992px){ .cards-section { justify-content:center;} .card { width:220px;} }
+  @media(max-width:768px){ 
+    .nav-links { display:none; flex-direction:column; background:#fff; position:absolute; top:60px; right:0; width:200px; box-shadow:0 2px 8px rgba(0,0,0,0.2); border-radius:5px;}
+    .nav-links.active { display:flex;}
+    .hamburger { display:flex;}
+    header h1 { font-size:2rem;}
+    header p { font-size:1rem;}
+    .card { width:100%; max-width:250px;}
+    .gallery img { height:150px;}
+  }
+  @media(max-width:480px){
+    header h1 { font-size:1.6rem;}
+    header p { font-size:0.9rem;}
+    .cards-section { padding:40px 5px;}
+    .gallery { padding:40px 5px; gap:10px;}
+    .gallery img { height:120px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="logo">Violet</div>
+  <div class="hamburger" id="hamburger"><div></div><div></div><div></div></div>
+  <div class="nav-links" id="navLinks">
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <a href="pproductsmain.html">Products</a>
+    <a href="#">Services</a>
+    <a href="#">Gallery</a>
+    <a href="#">Contact</a>
+    <button class="login-btn" id="loginBtn">Login</button>
+    <button class="profile-btn" id="profileBtn" style="display:none;"></button>
+    <button class="cart-btn" id="cartBtn">Cart 🛒</button>
+  </div>
+</nav>
+
+<!-- Login Form -->
+<div class="login-form" id="loginForm">
+  <h3>Login</h3>
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="email" id="email" placeholder="Email">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="password" id="password" placeholder="Password">
+  <button id="loginSubmit">Login</button>
+</div>
+
+<!-- Profile Form -->
+<div class="profile-form" id="profileForm">
+  <h3>My Profile</h3>
+  <img src="" alt="Profile Pic" class="profile-pic-preview" id="profilePicPreview">
+  <input type="file" id="profilePicInput" accept="image/*">
+  <input type="text" id="profileName" readonly>
+  <input type="email" id="profileEmail" readonly>
+  <input type="text" id="profilePhone" readonly>
+</div>
+
+<!-- Cart Panel -->
+<div class="cart-panel" id="cartPanel">
+  <h3>My Cart</h3>
+  <div id="cartItems"></div>
+  <div class="cart-total" id="cartTotal">Total: $0</div>
+</div>
+<style>
+#header {
+    height: 200px;
+    background-image: url(wallpaper/E-commerce.jpg);
+    color: red;
+    text-decoration: wavy;
+}
+</style>
+
+
+<header id="header">
+  <div>
+    <h1>Welcome to Violet</h1>
+    <p>Luxury lifestyle and premium products for the modern world</p>
+  </div>
+</header>
+
+<hr><section class="row">
+    <div class="col-lg-12">
+        <div id="carouselExampleCaptions" class="carousel slide">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active bg-danger" aria-current="true" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2" class="bg-danger"></button>
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3" class="bg-danger"></button>
+    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="3" aria-label="Slide 4" class="bg-danger"></button>
+  </div>
+
+  <div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon bg-info" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+    <span class="carousel-control-next-icon bg-info" aria-hidden="true"></span>
+    <span class="visually-hidden">Next</span>
+  </button>
+</div>
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img src="ads/main2.jpg" class="d-block w-100" alt="..."  height="550px">
+      <div class="carousel-caption d-none d-md-block">
+        <h3 class="text-success"><b>BEST DOCTORS</b></h3>
+        <p class="text-danger"><b>THEY ARE HIGHLY TRAINED TO MAKE YOUR HEALTH SUPERB</b></p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="ads/bedding2.jpg" class="d-block w-100" alt="..."  height="550px">
+      <div class="carousel-caption d-none d-md-block">
+        <h3 class="text-success"><b>HIGHLY TRAINED NURSES</b></h3>
+        <p class="text-danger"><b>BETTER NURSING FOR INPATIENT</b></p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="ads/computing.jpg" class="d-block w-100" alt="..." height="550px">
+      <div class="carousel-caption d-none d-md-block">
+        <h3 class="text-success"><b>HIGHLY EQUIPPED PHARMACY</b></h3>
+        <p class="text-danger"><b>HIGHLY EQUIPPED FOR YOUR PERSONAL HEALTH </b></p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="ads/phones.jpg" class="d-block w-100" alt="..." height="550px">
+      <div class="carousel-caption d-none d-md-block">
+        <h3 class="text-success"><b>HIGHLY EQUIPPED PHARMACY</b></h3>
+        <p class="text-danger"><b>HIGHLY EQUIPPED FOR YOUR PERSONAL HEALTH </b></p>
+      </div>
+    </div>
+
+    
+      </div>
+  </div>
+  </div>
+  
+  
+</section><br><hr>
+
+<style>
+    #about{
+        height: 150px;
+    }
+</style>
+<!-- Header -->
+<header id="about">
+  <div>
+    <h1>Welcome to Violet</h1>
+    <p>Luxury lifestyle and premium products for the modern world</p>
+  </div>
+</header>
+
+<!-- About Section -->
+<section class="about">
+  <h2>About Violet</h2>
+  <p>Violet is dedicated to providing elegant, high-quality products that brighten your lifestyle. From exclusive home decor to personalized gifts, we combine style, sophistication, and love in every item we offer.</p>
+</section>
+
+<!-- Product Cards -->
+
+<section class="cards-section">
+  <div class="card" data-name="Luxury Candle" data-price="25">
+    <img src="beddings/carpet11.jpg" alt="Product 1">
+    <h3>Home Decor</h3>
+    <p>Elegant decor pieces to elevate your living space.</p>
+    <div class="price">Ksh2,000</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+  <div class="card" data-name="Home Decor" data-price="80">
+    <img src="fashion/bag1.jpg" alt="Product 2">
+    <h3>Luxury Hand Bags</h3>
+    <p>Cheap And Affordable</p>
+    <div class="price">Ksh1,500</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+  <div class="card" data-name="Gift Set" data-price="50">
+    <img src="phones/images (1).jpg" alt="Product 3">
+    <h3>Gift Set</h3>
+    <p>Beautifully packaged gifts for loved ones.</p>
+    <div class="price">Ksh56,000</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+  <div class="card" data-name="Accessories" data-price="35">
+    <img src="beddings/duvet1.jpg" alt="Product 4">
+    <h3>Beddings</h3>
+    <p>Comfortable And Cheap </p>
+    <div class="price">Ksh1,899</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+</section><br><hr>
+
+
+<section class="cards-section">
+  <div class="card" data-name="Luxury Candle" data-price="25">
+    <img src="electronics/televion2.jpg" alt="Product 1">
+    <h3>Luxury Candle</h3>
+    <p>Handmade scented candle for cozy ambiance.</p>
+    <div class="price">Ksh41,199</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+  <div class="card" data-name="Home Decor" data-price="80">
+    <img src="beddings/carpet2.jpg" alt="Product 2">
+    <h3>Home Decor</h3>
+    <p>Elegant decor pieces to elevate your living space.</p>
+    <div class="price">Ksh999</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+  <div class="card" data-name="Gift Set" data-price="50">
+    <img src="images/watch1.jpg" alt="Product 3">
+    <h3>Gift Set</h3>
+    <p>Beautifully packaged gifts for loved ones.</p>
+    <div class="price">Ksh679</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+  <div class="card" data-name="Accessories" data-price="35">
+    <img src="electronics/cooker2.jpg" alt="Product 4">
+    <h3>Accessories</h3>
+    <p>Chic accessories for every occasion.</p>
+    <div class="price">Ksh13,000</div>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+</section>
+
+<!-- Gallery -->
+ <hr><h2 class="text-center text-secondary"><b>OUR GALLERY</b></h2>
+<section class="gallery">
+  <img src="phones/download (2).jpg" alt="Gallery 1">
+  <img src="beddings/duvet9.jpg" alt="Gallery 2">
+  <img src="fashion/bag1.jpg" alt="Gallery 3">
+  <img src="computing/images (8).jpg" alt="Gallery 4">
+  <img src="images/pads (2).jpg" alt="Gallery 5">
+  <img src="images/fridge.jpg" alt="Gallery 6">
+  <img src="images/airpods.jpg" alt="Gallery 6">
+  <img src="images/PS4 PLAYSTATION SONY SLIM 500 gb + 1 JOGO - ENVIO….jpg" alt="Gallery 6">
+  <img src="images/beauty.jpg" alt="Gallery 6">
+  <img src="images/Tecno Pop 10 2025 🥳.jpg" alt="Gallery 6">
+   <img src="images/Elegant & stylish ladies handbag with a chic brown….jpg" alt="Gallery 6">
+    <img src="images/microwave.jpg" alt="Gallery 6">
+</section><br><hr>
+
+<section class="gallery">
+  <img src="beddings/duvet4.jpg" alt="Gallery 1">
+  <img src="computing/images (6).jpg" alt="Gallery 2">
+  <img src="electronics/router2.jpg" alt="Gallery 3">
+  <img src="fashion/bag2.jpg" alt="Gallery 4">
+  <img src="phones/images (6).jpg" alt="Gallery 5">
+  <img src="fashion/shoe4.jpg" alt="Gallery 6">
+  <img src="beddings/piloow1.jpg" alt="Gallery 6">
+  <img src="computing/download (6).jpg" alt="Gallery 6">
+  <img src="electronics/televion 4.jpg" alt="Gallery 6">
+  <img src="phones/download.jpg" alt="Gallery 6">
+  <img src="fashion/bag3.jpg" alt="Gallery 6">
+  <img src="phones/download (5).jpg" alt="Gallery 6">
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>© 2026 Violet. All rights reserved.</p>
+  <p>Follow us: <a href="#">Facebook</a> | <a href="#">Instagram</a> | <a href="#">WhatsApp</a></p>
+  <marquee>Welcome to Violet – Luxury and elegance in every product!</marquee>
+</footer>
+
+<script>
+const loginBtn=document.getElementById('loginBtn');
+const profileBtn=document.getElementById('profileBtn');
+const cartBtn=document.getElementById('cartBtn');
+const loginForm=document.getElementById('loginForm');
+const profileForm=document.getElementById('profileForm');
+const cartPanel=document.getElementById('cartPanel');
+
+const loginSubmit=document.getElementById('loginSubmit');
+const profileName=document.getElementById('profileName');
+const profileEmail=document.getElementById('profileEmail');
+const profilePhone=document.getElementById('profilePhone');
+const profilePicInput=document.getElementById('profilePicInput');
+const profilePicPreview=document.getElementById('profilePicPreview');
+
+const cartItemsDiv=document.getElementById('cartItems');
+const cartTotalDiv=document.getElementById('cartTotal');
+let cart=[];
+
+const hamburger=document.getElementById('hamburger');
+const navLinks=document.getElementById('navLinks');
+hamburger.addEventListener('click',()=>{ navLinks.classList.toggle('active'); });
+
+loginBtn.addEventListener('click',()=>loginForm.classList.toggle('active'));
+profileBtn.addEventListener('click',()=>profileForm.classList.toggle('active'));
+cartBtn.addEventListener('click',()=>cartPanel.classList.toggle('active'));
+
+// Login
+loginSubmit.addEventListener('click',()=>{
+  const name=document.getElementById('name').value;
+  const email=document.getElementById('email').value;
+  const phone=document.getElementById('phone').value;
+  if(name && email && phone){
+    profileName.value=name;
+    profileEmail.value=email;
+    profilePhone.value=phone;
+    loginBtn.style.display='none';
+    profileBtn.style.display='inline-block';
+    loginForm.classList.remove('active');
+  } else alert('Please fill all fields.');
+});
+
+// Profile Picture
+profilePicInput.addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(file){
+    const reader=new FileReader();
+    reader.onload=function(event){
+      profilePicPreview.src=event.target.result;
+      profileBtn.style.backgroundImage=`url('${event.target.result}')`;
+      profileBtn.style.backgroundSize='cover';
+      profileBtn.style.backgroundPosition='center';
+      profileBtn.textContent='';
+    }
+    reader.readAsDataURL(file);
+  }
+});
+
+// Cart Add & Remove
+document.querySelectorAll('.add-to-cart').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    const card=e.target.closest('.card');
+    const name=card.dataset.name;
+    const price=parseFloat(card.dataset.price);
+    cart.push({name,price});
+    updateCart();
+    cartPanel.classList.add('active');
+  });
+});
+
+function updateCart(){
+  cartItemsDiv.innerHTML='';
+  let total=0;
+  cart.forEach((item,index)=>{
+    const div=document.createElement('div');
+    div.classList.add('cart-item');
+    div.innerHTML=`<span>${item.name}</span><span>$${item.price}</span><button data-index="${index}">Remove</button>`;
+    cartItemsDiv.appendChild(div);
+    total+=item.price;
+  });
+  cartTotalDiv.textContent=`Total: $${total}`;
+
+  document.querySelectorAll('.cart-item button').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      const idx=parseInt(e.target.dataset.index);
+      cart.splice(idx,1);
+      updateCart();
+    });
+  });
+}
+</script>
+
+</body>
+</html>
